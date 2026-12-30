@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isBoss() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'yosinext2.0@gmail.com';
+    }
+
+    // Boss-only private collections
+    match /categories/{categoryId} {
+      allow read, write: if isBoss();
+    }
+
+    match /projects/{projectId} {
+      allow read, write: if isBoss();
+    }
+
+    match /bossLogs/{logId} {
+      allow read, write: if isBoss();
+    }
+
+    // Public single-document license status for Remote Kill-Switch
+    // Contains ONLY non-sensitive flags: enabled, status, message, updatedAt
+    // "get" allows exact licenseKey lookup only; "list" is blocked so nobody can browse all clients
+    match /publicStatus/{licenseKey} {
+      allow get: if true;
+      allow list: if isBoss();
+      allow write: if isBoss();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

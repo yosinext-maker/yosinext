@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Yosi_Next Master Panel</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-2: #1E293B;
+      --navy-3: #334155;
+      --indigo: #4F46E5;
+      --indigo-hover: #4338CA;
+      --cyan: #06B6D4;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --rose: #EF4444;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --sidebar-w: 256px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Tamil", Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Auth Screen */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(79, 70, 229, 0.35), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(6, 182, 212, 0.25), transparent 45%),
+        var(--navy);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 22px;
+      padding: 32px 26px;
+      color: #FFFFFF;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+    }
+    .auth-logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .auth-logo-wrap img {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 2px solid rgba(6, 182, 212, 0.65);
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.3);
+      margin-bottom: 12px;
+      background: var(--navy);
+    }
+    .brand-title { font-size: 24px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-title span { color: var(--cyan); }
+    .brand-tag { font-size: 11px; font-weight: 700; letter-spacing: 2.2px; color: var(--amber); margin-top: 4px; }
+    .auth-sub { font-size: 13px; color: #CBD5E1; margin-top: 6px; }
+    .auth-card label { display: block; font-size: 12px; font-weight: 600; color: #CBD5E1; margin-bottom: 6px; }
+    .auth-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.9);
+      color: #FFFFFF;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .auth-card input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2); }
+    .auth-error {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #FECACA;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .auth-foot {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #94A3B8;
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--indigo); color: #FFF; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-cyan { background: var(--cyan); color: #083344; }
+    .btn-cyan:hover { filter: brightness(0.95); }
+    .btn-emerald { background: var(--emerald); color: #FFF; }
+    .btn-amber { background: var(--amber); color: #451A03; }
+    .btn-danger { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+    .btn-danger:hover { background: #FECACA; }
+    .btn-ghost { background: #FFFFFF; color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { background: #F8FAFC; }
+    .btn-dark { background: var(--navy-2); color: #FFF; border-color: rgba(255,255,255,0.12); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* App Layout */
+    #appShell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--navy);
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+    }
+    .side-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      margin-bottom: 16px;
+    }
+    .side-brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan);
+    }
+    .side-brand .name { font-size: 17px; font-weight: 800; line-height: 1.1; }
+    .side-brand .name span { color: var(--cyan); }
+    .side-brand .sub { font-size: 10px; color: var(--amber); letter-spacing: 1.3px; font-weight: 700; margin-top: 2px; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.06); color: #FFF; }
+    .nav-btn.active { background: linear-gradient(90deg, var(--indigo), #6366F1); color: #FFF; box-shadow: 0 4px 14px rgba(79,70,229,0.4); }
+    .nav-ico { font-size: 17px; width: 22px; text-align: center; }
+    .side-foot {
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding-top: 14px;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+    .side-user {
+      color: #E2E8F0;
+      font-weight: 600;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mobile-logo { display: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--cyan); }
+    .page-title { font-size: 19px; font-weight: 800; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+
+    .content {
+      padding: 22px 24px 96px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--accent, var(--indigo));
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .panel-title { font-size: 16px; font-weight: 800; color: var(--navy); }
+
+    .quick-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 4px solid var(--cat-color, var(--indigo));
+    }
+    .cat-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .cat-ico {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 22px;
+      background: #F1F5F9; flex-shrink: 0;
+    }
+    .cat-name { font-size: 16.5px; font-weight: 800; color: var(--navy); }
+    .cat-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .cat-count {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: #EEF2FF; color: var(--indigo); white-space: nowrap;
+    }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; }
+
+    /* Project Cards */
+    .proj-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .proj-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .proj-title { font-size: 16.5px; font-weight: 800; color: var(--navy); }
+    .proj-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-cat { background: #F1F5F9; color: #334155; }
+    .badge-ver { background: #E0F2FE; color: #0369A1; }
+    .status-Active { background: #DCFCE7; color: #166534; }
+    .status-Trial { background: #FEF3C7; color: #92400E; }
+    .status-Paused { background: #E2E8F0; color: #334155; }
+    .status-Expired { background: #FEE2E2; color: #991B1B; }
+    .badge-due { background: #FEF3C7; color: #92400E; }
+    .badge-overdue { background: #FEE2E2; color: #B91C1C; }
+
+    .proj-meta {
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+      color: #334155;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .meta-key { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .meta-val { font-weight: 600; color: var(--navy); text-align: right; word-break: break-all; }
+    .copy-mini {
+      background: #E2E8F0; border: none; border-radius: 5px; padding: 2px 6px; font-size: 10.5px; font-weight: 700; margin-left: 5px;
+    }
+    .proj-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .proj-notes { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* Filters */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 190px 160px auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    .textarea { min-height: 92px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+    /* Alerts & Renewals */
+    .renewal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #F8FAFC;
+      flex-wrap: wrap;
+    }
+    .warn-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .code-box {
+      background: var(--navy);
+      color: #E2E8F0;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      background: #F8FAFC;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+      backdrop-filter: blur(3px);
+    }
+    .modal {
+      width: 100%;
+      max-width: 660px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-sm { max-width: 460px; }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: #FFFFFF;
+      z-index: 2;
+    }
+    .modal-head h3 { font-size: 17px; font-weight: 800; color: var(--navy); }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+      background: #F8FAFC; font-size: 18px; line-height: 1;
+    }
+    .modal-body { padding: 18px 20px; display: grid; gap: 13px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      position: sticky;
+      bottom: 0;
+      background: #FFFFFF;
+    }
+    .emoji-row, .color-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+    .emoji-chip {
+      width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border);
+      background: #F8FAFC; font-size: 18px; display: grid; place-items: center;
+    }
+    .color-chip {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid #FFF;
+      box-shadow: 0 0 0 1px #CBD5E1;
+    }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      inset: auto 0 0 0;
+      background: var(--navy);
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      z-index: 45;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      color: #94A3B8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .bnav-btn.active { color: var(--cyan); background: rgba(6, 182, 212, 0.12); }
+    .bnav-btn span.ico { font-size: 18px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      z-index: 120;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .mobile-logo { display: block; }
+      .topbar { padding: 12px 14px; }
+      .content { padding: 14px 14px 96px; }
+      .bottom-nav { display: block; }
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+      .filter-bar .search-wrap { grid-column: 1 / -1; }
+      .form-grid { grid-template-columns: 1fr; }
+      .sync-text { display: none; }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo-wrap">
+        <img src="icon-192.png" alt="Yosi_Next" />
+        <div class="brand-title">Yosi_<span>Next</span></div>
+        <div class="brand-tag">RETHINK. CODE. SOLVE.</div>
+        <div class="auth-sub">Boss Master Panel • Multi-App Control Hub</div>
+      </div>
+
+      <div id="authError" class="auth-error hidden"></div>
+
+      <form id="loginForm" autocomplete="on">
+        <label for="loginEmail">Boss Email ID</label>
+        <input id="loginEmail" type="email" placeholder="yosinext2.0@gmail.com" value="yosinext2.0@gmail.com" required />
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter your Firebase Auth password" required />
+
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-block">🔐 Login to Master Panel</button>
+      </form>
+
+      <div class="auth-foot">
+        Protected by Firebase Auth &amp; Firestore Rules<br />
+        Project: <strong>yosinext-master</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="side-brand">
+        <img src="icon-192.png" alt="Yosi_Next" />
+        <div>
+          <div class="name">Yosi_<span>Next</span></div>
+          <div class="sub">MASTER PANEL v2</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="dashboard"><span class="nav-ico">📊</span> Dashboard</button>
+        <button class="nav-btn" data-tab="categories"><span class="nav-ico">🗂️</span> Categories</button>
+        <button class="nav-btn" data-tab="projects"><span class="nav-ico">🚀</span> Projects</button>
+        <button class="nav-btn" data-tab="settings"><span class="nav-ico">⚙️</span> Settings &amp; Backup</button>
+      </nav>
+
+      <div class="side-foot">
+        <div>Signed in as Boss</div>
+        <div id="sideUserEmail" class="side-user">yosinext2.0@gmail.com</div>
+        <button id="logoutBtnDesktop" class="btn btn-dark btn-sm btn-block">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <img class="mobile-logo" src="icon-192.png" alt="Yosi_Next" />
+          <h1 id="pageTitle" class="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-pill"><span class="sync-dot"></span><span class="sync-text">Live Sync</span></span>
+          <button id="topAddProjectBtn" class="btn btn-primary btn-sm">+ Project</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card" style="--accent:#4F46E5">
+              <div class="kpi-label">Categories</div>
+              <div id="kpiCategories" class="kpi-val">0</div>
+              <div class="kpi-sub">Project groups</div>
+            </div>
+            <div class="kpi-card" style="--accent:#06B6D4">
+              <div class="kpi-label">Total Projects</div>
+              <div id="kpiTotal" class="kpi-val">0</div>
+              <div id="kpiStatusSplit" class="kpi-sub">0 Active • 0 Trial</div>
+            </div>
+            <div class="kpi-card" style="--accent:#10B981">
+              <div class="kpi-label">Active Apps</div>
+              <div id="kpiActive" class="kpi-val">0</div>
+              <div class="kpi-sub">Live clients</div>
+            </div>
+            <div class="kpi-card" style="--accent:#F59E0B">
+              <div class="kpi-label">Monthly Est. (₹)</div>
+              <div id="kpiRevenue" class="kpi-val">₹0</div>
+              <div class="kpi-sub">Active recurring</div>
+            </div>
+            <div class="kpi-card" style="--accent:#EF4444">
+              <div class="kpi-label">Renewals (30 Days)</div>
+              <div id="kpiRenewals" class="kpi-val">0</div>
+              <div class="kpi-sub">Due soon / overdue</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Quick Actions</div>
+            </div>
+            <div class="quick-bar">
+              <button class="btn btn-primary" onclick="openCategoryModal()">🗂️ + Add Category</button>
+              <button class="btn btn-cyan" onclick="openProjectModal()">🚀 + Add Project</button>
+              <button id="dashPrefillBtn" class="btn btn-amber" onclick="prefillAllApps()">⚡ Load My 3 Apps (V98 / V12 / V27)</button>
+              <button class="btn btn-ghost" onclick="exportJsonBackup()">⬇️ Backup JSON</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Upcoming Renewals &amp; Overdue</div>
+            </div>
+            <div id="renewalList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Categories Overview</div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('categories')">Manage Categories →</button>
+            </div>
+            <div id="dashCatGrid" class="grid-cards"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: CATEGORIES -->
+        <section id="tab-categories" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Project Categories</div>
+                <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Create categories first (Attendance, School ERP, E-Commerce, AI Tools), then add client projects inside them.</div>
+              </div>
+              <button class="btn btn-primary" onclick="openCategoryModal()">+ Add Category</button>
+            </div>
+            <div id="categoriesGrid" class="grid-cards"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PROJECTS -->
+        <section id="tab-projects" class="hidden">
+          <div class="filter-bar">
+            <div class="search-wrap">
+              <input id="projSearch" class="input" type="search" placeholder="Search project, client, email, Firebase ID..." oninput="renderProjects()" />
+            </div>
+            <select id="projCatFilter" class="select" onchange="renderProjects()">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="projStatusFilter" class="select" onchange="renderProjects()">
+              <option value="all">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Trial">Trial</option>
+              <option value="Paused">Paused</option>
+              <option value="Expired">Expired</option>
+            </select>
+            <button class="btn btn-primary" onclick="openProjectModal()">+ Add Project</button>
+          </div>
+          <div id="projectsGrid" class="grid-cards"></div>
+        </section>
+
+        <!-- TAB 4: SETTINGS & BACKUP -->
+        <section id="tab-settings" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Boss Account &amp; Firebase Info</div>
+              <button id="logoutBtnSettings" class="btn btn-danger btn-sm">🚪 Logout</button>
+            </div>
+            <div class="proj-meta" style="margin-bottom:12px;">
+              <div class="meta-row"><span class="meta-key">Authorized Boss Email</span><span id="settingsEmail" class="meta-val">yosinext2.0@gmail.com</span></div>
+              <div class="meta-row"><span class="meta-key">Master Firebase Project</span><span class="meta-val">yosinext-master</span></div>
+              <div class="meta-row"><span class="meta-key">Panel Version</span><span class="meta-val">v2.0 (GitHub Pages PWA + Remote Kill-Switch)</span></div>
+            </div>
+            <div class="warn-box">
+              <strong>Security Rule:</strong> Do <strong>NOT</strong> store raw customer Gmail passwords inside Firestore or Notes. Keep passwords strictly in your password manager and use this panel only for Project IDs, configs, URLs, status, and renewals.
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Quick Setup &amp; Backup Tools</div>
+            </div>
+            <div class="quick-bar" style="margin-bottom:12px;">
+              <button class="btn btn-amber" onclick="prefillAllApps()">⚡ 1-Click Load All 3 Apps (V98 / V12 / V27)</button>
+              <button class="btn btn-primary" onclick="exportJsonBackup()">⬇️ Export JSON Backup</button>
+              <button class="btn btn-emerald" onclick="exportCsv()">📊 Export CSV</button>
+              <label class="btn btn-ghost" style="cursor:pointer;">
+                ⬆️ Import JSON
+                <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importJsonBackup(event)" />
+              </label>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">Export your categories and projects regularly and save the backup inside your <strong>Yosi_Next Master Panel</strong> Drive folder.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Firebase Config JSON Validator</div>
+            </div>
+            <textarea id="validatorInput" class="textarea" placeholder='Paste firebaseConfig JSON here, e.g. {"apiKey":"...","projectId":"..."}'></textarea>
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="btn btn-cyan btn-sm" onclick="runStandaloneValidator()">✓ Validate JSON</button>
+              <span id="validatorResult" style="font-size:12.5px;font-weight:600;color:var(--muted);"></span>
+            </div>
+          </div>
+
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Remote Disable / License Check Snippet (For Client Apps)</div>
+              <button class="btn btn-ghost btn-sm" onclick="copyText(document.getElementById('licenseSnippetPreview').textContent, 'License snippet copied!')">📋 Copy Snippet</button>
+            </div>
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Paste this snippet inside any client web app (replace <code>YOUR_LICENSE_KEY</code>) to make the card's <strong>Kill-Switch ON/OFF</strong> toggle lock the customer app live.</div>
+            <pre id="licenseSnippetPreview" class="code-box"></pre>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Firestore Security Rules (Paste in Firebase Console)</div>
+              <button class="btn btn-ghost btn-sm" onclick="copyText(document.getElementById('rulesPreview').textContent, 'Firestore rules copied!')">📋 Copy Rules</button>
+            </div>
+            <pre id="rulesPreview" class="code-box"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="bnav-btn active" data-tab="dashboard"><span class="ico">📊</span><span>Home</span></button>
+        <button class="bnav-btn" data-tab="categories"><span class="ico">🗂️</span><span>Categories</span></button>
+        <button class="bnav-btn" data-tab="projects"><span class="ico">🚀</span><span>Projects</span></button>
+        <button class="bnav-btn" data-tab="settings"><span class="ico">⚙️</span><span>Settings</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- CATEGORY MODAL -->
+  <div id="categoryModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 id="catModalTitle">Add Category</h3>
+        <button class="modal-close" onclick="closeCategoryModal()">×</button>
+      </div>
+      <form id="categoryForm">
+        <input type="hidden" id="catId" />
+        <div class="modal-body">
+          <div class="field">
+            <label for="catName">Category Name *</label>
+            <input id="catName" class="input" type="text" placeholder="e.g., Attendance & Payroll" required />
+          </div>
+          <div class="field">
+            <label for="catIcon">Icon / Emoji</label>
+            <input id="catIcon" class="input" type="text" value="📁" maxlength="4" />
+            <div class="emoji-row">
+              <button type="button" class="emoji-chip" onclick="setCatEmoji('🕒')">🕒</button>
+              <button type="button" class="emoji-chip" onclick="setCatEmoji('🎓')">🎓</button>
+              <button type="button" class="emoji-chip" onclick="setCatEmoji('🛒')">🛒</button>
+              <button type="button" class="emoji-chip" onclick="setCatEmoji('🤖')">🤖</button>
+              <button type="button" class="emoji-chip" onclick="setCatEmoji('💼')">💼</button>
+              <button type="button" class="emoji-chip" onclick="setCatEmoji('🏥')">🏥</button>
+              <button type="button" class="emoji-chip" onclick="setCatEmoji('🍽️')">🍽️</button>
+              <button type="button" class="emoji-chip" onclick="setCatEmoji('⚙️')">⚙️</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="catColor">Accent Color</label>
+            <input id="catColor" class="input" type="color" value="#4F46E5" style="height:40px;padding:4px;" />
+            <div class="color-row">
+              <button type="button" class="color-chip" style="background:#4F46E5" onclick="setCatColor('#4F46E5')"></button>
+              <button type="button" class="color-chip" style="background:#06B6D4" onclick="setCatColor('#06B6D4')"></button>
+              <button type="button" class="color-chip" style="background:#10B981" onclick="setCatColor('#10B981')"></button>
+              <button type="button" class="color-chip" style="background:#F59E0B" onclick="setCatColor('#F59E0B')"></button>
+              <button type="button" class="color-chip" style="background:#EF4444" onclick="setCatColor('#EF4444')"></button>
+              <button type="button" class="color-chip" style="background:#8B5CF6" onclick="setCatColor('#8B5CF6')"></button>
+              <button type="button" class="color-chip" style="background:#0F172A" onclick="setCatColor('#0F172A')"></button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="catDesc">Description</label>
+            <input id="catDesc" class="input" type="text" placeholder="Short description of apps in this category" />
+          </div>
+          <div class="field">
+            <label for="catOrder">Sort Order</label>
+            <input id="catOrder" class="input" type="number" value="1" min="0" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" onclick="closeCategoryModal()">Cancel</button>
+          <button type="submit" id="saveCatBtn" class="btn btn-primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROJECT MODAL -->
+  <div id="projectModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="projModalTitle">Add Project</h3>
+        <button class="modal-close" onclick="closeProjectModal()">×</button>
+      </div>
+      <form id="projectForm">
+        <input type="hidden" id="projId" />
+        <div class="modal-body">
+          <div class="warn-box">
+            <strong>Reminder:</strong> Do NOT enter raw Gmail/Firebase passwords in any field below.
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projCategory">Category *</label>
+              <select id="projCategory" class="select" required></select>
+            </div>
+            <div class="field">
+              <label for="projName">Project / Shop Name *</label>
+              <input id="projName" class="input" type="text" placeholder="e.g., Theiva Textiles" required />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projClientName">Client / Owner Name</label>
+              <input id="projClientName" class="input" type="text" placeholder="Owner name" />
+            </div>
+            <div class="field">
+              <label for="projPhone">Client WhatsApp Phone</label>
+              <input id="projPhone" class="input" type="tel" placeholder="e.g., 9159691028" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projEmail">Separate Account Gmail ID</label>
+              <input id="projEmail" class="input" type="email" placeholder="client.app@gmail.com" />
+            </div>
+            <div class="field">
+              <label for="projFirebaseId">Firebase Project ID</label>
+              <input id="projFirebaseId" class="input" type="text" placeholder="e.g., attendance-app-7b582" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projRegion">Firestore Region</label>
+              <input id="projRegion" class="input" type="text" value="asia-south1" placeholder="asia-south1" />
+            </div>
+            <div class="field">
+              <label for="projVersion">Current Version</label>
+              <input id="projVersion" class="input" type="text" placeholder="e.g., V27" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projStatus">Status</label>
+              <select id="projStatus" class="select">
+                <option value="Active">Active</option>
+                <option value="Trial">Trial</option>
+                <option value="Paused">Paused</option>
+                <option value="Expired">Expired</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="projRenewalDate">Renewal Date</label>
+              <input id="projRenewalDate" class="input" type="date" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projFee">Plan Fee (₹)</label>
+              <input id="projFee" class="input" type="number" min="0" step="1" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="projCycle">Billing Cycle</label>
+              <select id="projCycle" class="select">
+                <option value="Monthly">Monthly</option>
+                <option value="Yearly">Yearly</option>
+                <option value="One-time">One-time</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projLiveUrl">Live Admin / App URL</label>
+              <input id="projLiveUrl" class="input" type="url" placeholder="https://..." />
+            </div>
+            <div class="field">
+              <label for="projWorkerUrl">Worker / Kiosk / Secondary URL</label>
+              <input id="projWorkerUrl" class="input" type="url" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projGithubUrl">GitHub Repo URL</label>
+              <input id="projGithubUrl" class="input" type="url" placeholder="https://github.com/..." />
+            </div>
+            <div class="field">
+              <label for="projDriveUrl">Google Drive Folder URL</label>
+              <input id="projDriveUrl" class="input" type="url" placeholder="https://drive.google.com/..." />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projLatestZipUrl">Latest ZIP Direct Link (Optional)</label>
+              <input id="projLatestZipUrl" class="input" type="url" placeholder="https://drive.google.com/file/d/..." />
+            </div>
+            <div class="field">
+              <label for="projTechStack">Tech Stack / Backend</label>
+              <input id="projTechStack" class="input" type="text" placeholder="e.g., Firebase Spark + GitHub Pages" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="projLicenseKey">Remote License Key (Kill-Switch ID)</label>
+              <input id="projLicenseKey" class="input" type="text" placeholder="e.g., bku-school-erp" />
+            </div>
+            <div class="field">
+              <label for="projAdminHint">Super Admin / Admin Hint (NO Password!)</label>
+              <input id="projAdminHint" class="input" type="text" placeholder="e.g., Saved in Password Manager" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <label for="projConfig" style="margin:0;">firebaseConfig JSON (Optional)</label>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="validateProjectConfig()">✓ Validate &amp; Auto-fill ID</button>
+            </div>
+            <textarea id="projConfig" class="textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+          </div>
+
+          <div class="field">
+            <label for="projNotes">Notes (No Passwords)</label>
+            <textarea id="projNotes" class="textarea" style="font-family:inherit;min-height:68px;" placeholder="Features, deployment notes, hardware setup..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" onclick="closeProjectModal()">Cancel</button>
+          <button type="submit" id="saveProjBtn" class="btn btn-primary">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+  <script>
+    'use strict';
+
+    const BOSS_EMAIL = 'yosinext2.0@gmail.com';
+    const firebaseConfig = {
+      apiKey: "AIzaSyBCp8bNuG3i-Hzzk7chz1Azv19Dgyuy4_E",
+      authDomain: "yosinext-master.firebaseapp.com",
+      projectId: "yosinext-master",
+      storageBucket: "yosinext-master.firebasestorage.app",
+      messagingSenderId: "849368318252",
+      appId: "1:849368318252:web:1ff6e8cda79a191a3b2c89",
+      measurementId: "G-YCLZ99CQ1R"
+    };
+
+    const FIRESTORE_RULES_TEXT = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isBoss() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == '${BOSS_EMAIL}';
+    }
+
+    match /categories/{categoryId} {
+      allow read, write: if isBoss();
+    }
+
+    match /projects/{projectId} {
+      allow read, write: if isBoss();
+    }
+
+    match /bossLogs/{logId} {
+      allow read, write: if isBoss();
+    }
+
+    // Public single-doc license check (NO list allowed)
+    match /publicStatus/{licenseKey} {
+      allow get: if true;
+      allow list: if isBoss();
+      allow write: if isBoss();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}`;
+
+    const LICENSE_SNIPPET_TEXT = `// Yosi_Next Remote License Check (Drop into Client App)
+async function checkYosiNextLicense(licenseKey) {
+  const url = 'https://firestore.googleapis.com/v1/projects/yosinext-master/databases/(default)/documents/publicStatus/' + encodeURIComponent(licenseKey);
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return true; // fail-open if key not created yet
+    const doc = await res.json();
+    const fields = doc.fields || {};
+    const enabled = fields.enabled ? fields.enabled.booleanValue : true;
+    const msg = (fields.message && fields.message.stringValue) || 'Service Paused. Contact Yosi_Next (91596 91028).';
+    if (!enabled) {
+      document.body.innerHTML = '<div style="display:grid;place-items:center;min-height:100vh;padding:24px;background:#0F172A;color:#FFF;font-family:sans-serif;text-align:center;"><div><h1 style="color:#F59E0B;">Yosi_Next</h1><p style="font-size:18px;margin-top:12px;">' + msg + '</p></div></div>';
+      return false;
+    }
+    return true;
+  } catch (e) {
+    return true; // keep working offline
+  }
+}
+// Call on app startup:
+// checkYosiNextLicense('YOUR_LICENSE_KEY');`;
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let state = {
+      categories: [],
+      projects: [],
+      unsubCats: null,
+      unsubProjs: null,
+      currentTab: 'dashboard',
+      user: null
+    };
+
+    document.getElementById('rulesPreview').textContent = FIRESTORE_RULES_TEXT;
+    document.getElementById('licenseSnippetPreview').textContent = LICENSE_SNIPPET_TEXT;
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Helpers
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      const trimmed = (url || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return '';
+    }
+
+    function showToast(msg, duration = 2600) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), duration);
+    }
+
+    function copyText(text, successMsg = 'Copied!') {
+      if (!text) return showToast('Nothing to copy');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      if (isNaN(target.getTime())) return null;
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getCategoryById(id) {
+      return state.categories.find(c => c.id === id) || null;
+    }
+
+    function parseConfigJson(raw) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return { empty: true };
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+          return { error: 'Config must be a JSON object.' };
+        }
+        return { data: parsed };
+      } catch (e) {
+        return { error: 'Invalid JSON syntax: ' + e.message };
+      }
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideAuthError() {
+      document.getElementById('authError').classList.add('hidden');
+    }
+
+    // Auth listeners
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAuthError();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, password);
+        if (!cred.user || (cred.user.email || '').toLowerCase() !== BOSS_EMAIL) {
+          await auth.signOut();
+          showAuthError('Unauthorized account. Only Boss email (' + BOSS_EMAIL + ') can access this panel.');
+        }
+      } catch (err) {
+        let friendly = err.message || 'Login failed.';
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+          friendly = 'Wrong email or password (அல்லது Firebase Users-ல் இந்த account இன்னும் சேர்க்கப்படவில்லை).';
+        } else if (err.code === 'auth/operation-not-allowed') {
+          friendly = 'Firebase-ல் Email/Password Sign-in method இன்னும் Enable செய்யப்படவில்லை.';
+        }
+        showAuthError(friendly);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔐 Login to Master Panel';
+      }
+    });
+
+    function handleLogout() {
+      stopListeners();
+      auth.signOut().then(() => showToast('Logged out'));
+    }
+    document.getElementById('logoutBtnDesktop').addEventListener('click', handleLogout);
+    document.getElementById('logoutBtnSettings').addEventListener('click', handleLogout);
+
+    auth.onAuthStateChanged((user) => {
+      if (user && (user.email || '').toLowerCase() === BOSS_EMAIL) {
+        state.user = user;
+        document.getElementById('sideUserEmail').textContent = user.email;
+        document.getElementById('settingsEmail').textContent = user.email;
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        startListeners();
+      } else {
+        if (user && (user.email || '').toLowerCase() !== BOSS_EMAIL) {
+          auth.signOut();
+          showAuthError('Unauthorized email. Only ' + BOSS_EMAIL + ' is allowed.');
+        }
+        state.user = null;
+        stopListeners();
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+      }
+    });
+
+    function startListeners() {
+      stopListeners();
+      state.unsubCats = db.collection('categories').onSnapshot(
+        (snap) => {
+          state.categories = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (Number(a.sortOrder ?? 99) - Number(b.sortOrder ?? 99)) || String(a.name || '').localeCompare(String(b.name || '')));
+          renderAll();
+        },
+        (err) => showToast('Firestore Categories error: ' + err.message, 4500)
+      );
+
+      state.unsubProjs = db.collection('projects').onSnapshot(
+        (snap) => {
+          state.projects = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+          renderAll();
+        },
+        (err) => showToast('Firestore Projects error: ' + err.message, 4500)
+      );
+    }
+
+    function stopListeners() {
+      if (state.unsubCats) { state.unsubCats(); state.unsubCats = null; }
+      if (state.unsubProjs) { state.unsubProjs(); state.unsubProjs = null; }
+    }
+
+    // Tab Navigation
+    const TAB_TITLES = {
+      dashboard: 'Dashboard',
+      categories: 'Project Categories',
+      projects: 'Client Projects',
+      settings: 'Settings & Backup'
+    };
+
+    function switchTab(tab) {
+      if (!TAB_TITLES[tab]) return;
+      state.currentTab = tab;
+      document.getElementById('pageTitle').textContent = TAB_TITLES[tab];
+      Object.keys(TAB_TITLES).forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn, .bnav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn, .bnav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('topAddProjectBtn').addEventListener('click', () => openProjectModal());
+
+    // Rendering
+    function renderAll() {
+      populateCategorySelects();
+      renderDashboard();
+      renderCategories();
+      renderProjects();
+    }
+
+    function populateCategorySelects() {
+      const filterEl = document.getElementById('projCatFilter');
+      const modalEl = document.getElementById('projCategory');
+      const prevFilter = filterEl.value || 'all';
+      const prevModal = modalEl.value;
+
+      let filterHtml = '<option value="all">All Categories</option>';
+      let modalHtml = '';
+      state.categories.forEach(c => {
+        filterHtml += `<option value="${escapeHtml(c.id)}">${escapeHtml(c.icon || '📁')} ${escapeHtml(c.name)}</option>`;
+        modalHtml += `<option value="${escapeHtml(c.id)}">${escapeHtml(c.icon || '📁')} ${escapeHtml(c.name)}</option>`;
+      });
+      filterEl.innerHTML = filterHtml;
+      filterEl.value = state.categories.some(c => c.id === prevFilter) ? prevFilter : 'all';
+
+      if (state.categories.length === 0) {
+        modalEl.innerHTML = '<option value="">-- Create a Category first --</option>';
+      } else {
+        modalEl.innerHTML = modalHtml;
+        if (state.categories.some(c => c.id === prevModal)) modalEl.value = prevModal;
+      }
+    }
+
+    function renderDashboard() {
+      const totalCats = state.categories.length;
+      const totalProjs = state.projects.length;
+      const active = state.projects.filter(p => p.status === 'Active').length;
+      const trial = state.projects.filter(p => p.status === 'Trial').length;
+
+      let monthlyRev = 0;
+      const renewals = [];
+      state.projects.forEach(p => {
+        const fee = Number(p.planFee) || 0;
+        if (p.status === 'Active' && fee > 0) {
+          if (p.billingCycle === 'Monthly') monthlyRev += fee;
+          else if (p.billingCycle === 'Yearly') monthlyRev += fee / 12;
+        }
+        const d = daysUntil(p.renewalDate);
+        if (d !== null && d <= 30 && p.status !== 'Paused') {
+          renewals.push({ project: p, days: d });
+        }
+      });
+      renewals.sort((a, b) => a.days - b.days);
+
+      document.getElementById('kpiCategories').textContent = totalCats;
+      document.getElementById('kpiTotal').textContent = totalProjs;
+      document.getElementById('kpiStatusSplit').textContent = `${active} Active • ${trial} Trial`;
+      document.getElementById('kpiActive').textContent = active;
+      document.getElementById('kpiRevenue').textContent = formatINR(monthlyRev);
+      document.getElementById('kpiRenewals').textContent = renewals.length;
+
+      // Hide prefill button once all 3 core apps exist
+      const hasSchool = state.projects.some(p => (p.firebaseProjectId || '').toLowerCase() === 'bku-school-app');
+      const hasFee = state.projects.some(p => (p.name || '').toLowerCase().includes('fee'));
+      const hasTheiva = state.projects.some(p => (p.firebaseProjectId || '').toLowerCase() === 'attendance-app-7b582');
+      document.getElementById('dashPrefillBtn').classList.toggle('hidden', hasSchool && hasFee && hasTheiva);
+
+      // Renewals list
+      const rEl = document.getElementById('renewalList');
+      if (renewals.length === 0) {
+        rEl.innerHTML = `<div class="empty-state" style="padding:20px;">No renewals due in the next 30 days. 🎉</div>`;
+      } else {
+        rEl.innerHTML = renewals.map(({ project: p, days }) => {
+          const badge = days < 0
+            ? `<span class="badge badge-overdue">Overdue ${Math.abs(days)}d</span>`
+            : (days === 0 ? `<span class="badge badge-overdue">Due Today</span>` : `<span class="badge badge-due">In ${days}d</span>`);
+          const waBtn = p.clientPhone
+            ? `<button class="btn btn-emerald btn-sm" onclick="sendWhatsApp('${escapeHtml(p.id)}')">💬 WhatsApp</button>`
+            : '';
+          return `
+            <div class="renewal-item">
+              <div>
+                <strong>${escapeHtml(p.name)}</strong> ${badge}
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                  Renewal: ${escapeHtml(p.renewalDate)} • ${formatINR(p.planFee)} (${escapeHtml(p.billingCycle || 'Monthly')})
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                ${waBtn}
+                <button class="btn btn-ghost btn-sm" onclick="openProjectModal('${escapeHtml(p.id)}')">Edit</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Categories overview on dashboard
+      const dGrid = document.getElementById('dashCatGrid');
+      if (state.categories.length === 0) {
+        dGrid.innerHTML = `<div class="empty-state">No categories yet. Click <strong>+ Add Category</strong> or <strong>Pre-fill Theiva Textiles</strong> to get started!</div>`;
+      } else {
+        dGrid.innerHTML = state.categories.map(c => {
+          const count = state.projects.filter(p => p.categoryId === c.id).length;
+          return `
+            <div class="cat-card" style="--cat-color:${escapeHtml(c.color || '#4F46E5')}">
+              <div class="cat-top">
+                <div style="display:flex;gap:11px;align-items:center;">
+                  <div class="cat-ico">${escapeHtml(c.icon || '📁')}</div>
+                  <div>
+                    <div class="cat-name">${escapeHtml(c.name)}</div>
+                    <div class="cat-desc">${escapeHtml(c.description || 'Client apps & configs')}</div>
+                  </div>
+                </div>
+                <span class="cat-count">${count} ${count === 1 ? 'App' : 'Apps'}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-ghost btn-sm" onclick="viewCategoryProjects('${escapeHtml(c.id)}')">View Projects →</button>
+                <button class="btn btn-primary btn-sm" onclick="openProjectModal('', '${escapeHtml(c.id)}')">+ Add Project</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categoriesGrid');
+      if (state.categories.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No project categories created yet.<br/><button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="openCategoryModal()">+ Create First Category</button></div>`;
+        return;
+      }
+      grid.innerHTML = state.categories.map(c => {
+        const count = state.projects.filter(p => p.categoryId === c.id).length;
+        return `
+          <div class="cat-card" style="--cat-color:${escapeHtml(c.color || '#4F46E5')}">
+            <div class="cat-top">
+              <div style="display:flex;gap:11px;align-items:center;">
+                <div class="cat-ico">${escapeHtml(c.icon || '📁')}</div>
+                <div>
+                  <div class="cat-name">${escapeHtml(c.name)}</div>
+                  <div class="cat-desc">${escapeHtml(c.description || 'No description')}</div>
+                </div>
+              </div>
+              <span class="cat-count">${count} ${count === 1 ? 'App' : 'Apps'}</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-ghost btn-sm" onclick="viewCategoryProjects('${escapeHtml(c.id)}')">Open (${count})</button>
+              <button class="btn btn-cyan btn-sm" onclick="openProjectModal('', '${escapeHtml(c.id)}')">+ Project</button>
+              <button class="btn btn-ghost btn-sm" onclick="openCategoryModal('${escapeHtml(c.id)}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCategory('${escapeHtml(c.id)}')">Delete</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projectsGrid');
+      const q = (document.getElementById('projSearch').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('projCatFilter').value;
+      const statusFilter = document.getElementById('projStatusFilter').value;
+
+      const list = state.projects.filter(p => {
+        if (catFilter !== 'all' && p.categoryId !== catFilter) return false;
+        if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+        if (q) {
+          const hay = [p.name, p.clientName, p.clientEmail, p.firebaseProjectId, p.version, p.notes].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No projects match your filter.<br/><button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="openProjectModal()">+ Add Project</button></div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const cat = getCategoryById(p.categoryId);
+        const catLabel = cat ? `${cat.icon || '📁'} ${cat.name}` : 'Uncategorized';
+        const d = daysUntil(p.renewalDate);
+        let dueBadge = '';
+        if (d !== null && p.status !== 'Paused') {
+          if (d < 0) dueBadge = `<span class="badge badge-overdue">Overdue ${Math.abs(d)}d</span>`;
+          else if (d <= 30) dueBadge = `<span class="badge badge-due">Due in ${d}d</span>`;
+        }
+        const liveHref = safeUrl(p.liveUrl);
+        const workerHref = safeUrl(p.workerUrl);
+        const ghHref = safeUrl(p.githubUrl);
+        const driveHref = safeUrl(p.driveUrl);
+        const zipHref = safeUrl(p.latestZipUrl);
+        const isEnabled = p.remoteEnabled !== false && p.status !== 'Paused' && p.status !== 'Expired';
+
+        return `
+          <div class="proj-card">
+            <div class="proj-head">
+              <div>
+                <div class="proj-title">${escapeHtml(p.name)}</div>
+                <div class="proj-badges">
+                  <span class="badge badge-cat">${escapeHtml(catLabel)}</span>
+                  <span class="badge status-${escapeHtml(p.status || 'Active')}">${escapeHtml(p.status || 'Active')}</span>
+                  ${p.version ? `<span class="badge badge-ver">${escapeHtml(p.version)}</span>` : ''}
+                  ${dueBadge}
+                </div>
+              </div>
+            </div>
+
+            <div class="proj-meta">
+              ${p.clientName ? `<div class="meta-row"><span class="meta-key">Client</span><span class="meta-val">${escapeHtml(p.clientName)}</span></div>` : ''}
+              <div class="meta-row">
+                <span class="meta-key">Gmail</span>
+                <span class="meta-val">${escapeHtml(p.clientEmail || '-')}${p.clientEmail ? `<button class="copy-mini" onclick="copyText('${escapeHtml(p.clientEmail)}','Email copied!')">Copy</button>` : ''}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Firebase ID</span>
+                <span class="meta-val">${escapeHtml(p.firebaseProjectId || '-')}${p.firebaseProjectId ? `<button class="copy-mini" onclick="copyText('${escapeHtml(p.firebaseProjectId)}','Project ID copied!')">Copy</button>` : ''}</span>
+              </div>
+              ${p.techStack ? `<div class="meta-row"><span class="meta-key">Stack</span><span class="meta-val">${escapeHtml(p.techStack)}</span></div>` : ''}
+              ${p.licenseKey ? `<div class="meta-row"><span class="meta-key">License Key</span><span class="meta-val">${escapeHtml(p.licenseKey)}<button class="copy-mini" onclick="copyText('${escapeHtml(p.licenseKey)}','License key copied!')">Copy</button></span></div>` : ''}
+              ${p.adminHint ? `<div class="meta-row"><span class="meta-key">Admin Hint</span><span class="meta-val">${escapeHtml(p.adminHint)}</span></div>` : ''}
+              <div class="meta-row">
+                <span class="meta-key">Plan / Renewal</span>
+                <span class="meta-val">${formatINR(p.planFee)} / ${escapeHtml(p.billingCycle || 'Monthly')}${p.renewalDate ? ' • ' + escapeHtml(p.renewalDate) : ''}</span>
+              </div>
+            </div>
+
+            ${(liveHref || workerHref || ghHref || driveHref || zipHref) ? `
+              <div class="proj-links">
+                ${liveHref ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(liveHref)}" target="_blank" rel="noopener">🌐 Live</a>` : ''}
+                ${workerHref ? `<a class="btn btn-cyan btn-sm" href="${escapeHtml(workerHref)}" target="_blank" rel="noopener">👷 Worker</a>` : ''}
+                ${ghHref ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(ghHref)}" target="_blank" rel="noopener">GitHub</a>` : ''}
+                ${driveHref ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener">📁 Drive</a>` : ''}
+                ${zipHref ? `<a class="btn btn-amber btn-sm" href="${escapeHtml(zipHref)}" target="_blank" rel="noopener">⬇️ ZIP</a>` : ''}
+              </div>
+            ` : ''}
+
+            ${p.notes ? `<div class="proj-notes">${escapeHtml(p.notes)}</div>` : ''}
+
+            <div class="card-actions">
+              ${p.licenseKey ? `<button class="btn ${isEnabled ? 'btn-emerald' : 'btn-danger'} btn-sm" onclick="toggleRemoteStatus('${escapeHtml(p.id)}')">${isEnabled ? '🟢 ON' : '🔴 Paused'}</button>` : ''}
+              ${p.configJson ? `<button class="btn btn-ghost btn-sm" onclick="copyProjectConfig('${escapeHtml(p.id)}')">📋 Config</button>` : ''}
+              ${p.clientPhone ? `<button class="btn btn-emerald btn-sm" onclick="sendWhatsApp('${escapeHtml(p.id)}')">💬 WhatsApp</button>` : ''}
+              <button class="btn btn-ghost btn-sm" onclick="openProjectModal('${escapeHtml(p.id)}')">✏️ Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProject('${escapeHtml(p.id)}')">🗑️</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function viewCategoryProjects(catId) {
+      document.getElementById('projCatFilter').value = catId;
+      switchTab('projects');
+      renderProjects();
+    }
+
+    // Category Modal CRUD
+    function setCatEmoji(emoji) { document.getElementById('catIcon').value = emoji; }
+    function setCatColor(color) { document.getElementById('catColor').value = color; }
+
+    function openCategoryModal(id = '') {
+      const form = document.getElementById('categoryForm');
+      form.reset();
+      document.getElementById('catId').value = id;
+      if (id) {
+        const c = getCategoryById(id);
+        if (!c) return;
+        document.getElementById('catModalTitle').textContent = 'Edit Category';
+        document.getElementById('catName').value = c.name || '';
+        document.getElementById('catIcon').value = c.icon || '📁';
+        document.getElementById('catColor').value = c.color || '#4F46E5';
+        document.getElementById('catDesc').value = c.description || '';
+        document.getElementById('catOrder').value = c.sortOrder ?? 1;
+      } else {
+        document.getElementById('catModalTitle').textContent = 'Add Category';
+        document.getElementById('catIcon').value = '📁';
+        document.getElementById('catColor').value = '#4F46E5';
+        document.getElementById('catOrder').value = state.categories.length + 1;
+      }
+      document.getElementById('categoryModal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.add('hidden');
+    }
+
+    document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('catId').value;
+      const payload = {
+        name: document.getElementById('catName').value.trim(),
+        icon: document.getElementById('catIcon').value.trim() || '📁',
+        color: document.getElementById('catColor').value || '#4F46E5',
+        description: document.getElementById('catDesc').value.trim(),
+        sortOrder: Number(document.getElementById('catOrder').value) || 0,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (!payload.name) return showToast('Enter category name');
+
+      const btn = document.getElementById('saveCatBtn');
+      btn.disabled = true;
+      try {
+        if (id) {
+          await db.collection('categories').doc(id).update(payload);
+          showToast('Category updated!');
+        } else {
+          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection('categories').add(payload);
+          showToast('Category added!');
+        }
+        closeCategoryModal();
+      } catch (err) {
+        showToast('Save failed: ' + err.message, 4000);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function deleteCategory(id) {
+      const cat = getCategoryById(id);
+      if (!cat) return;
+      const linked = state.projects.filter(p => p.categoryId === id).length;
+      if (linked > 0) {
+        alert(`Cannot delete "${cat.name}" because ${linked} project(s) belong to it. Move or delete those projects first.`);
+        return;
+      }
+      if (!confirm(`Delete category "${cat.name}"?`)) return;
+      try {
+        await db.collection('categories').doc(id).delete();
+        showToast('Category deleted');
+      } catch (err) {
+        showToast('Delete failed: ' + err.message);
+      }
+    }
+
+    // Project Modal CRUD
+    function openProjectModal(id = '', defaultCatId = '') {
+      if (state.categories.length === 0 && !id) {
+        showToast('Please create a Category first!');
+        switchTab('categories');
+        openCategoryModal();
+        return;
+      }
+      populateCategorySelects();
+      document.getElementById('projectForm').reset();
+      document.getElementById('projId').value = id;
+
+      if (id) {
+        const p = state.projects.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('projModalTitle').textContent = 'Edit Project';
+        document.getElementById('projCategory').value = p.categoryId || '';
+        document.getElementById('projName').value = p.name || '';
+        document.getElementById('projClientName').value = p.clientName || '';
+        document.getElementById('projPhone').value = p.clientPhone || '';
+        document.getElementById('projEmail').value = p.clientEmail || '';
+        document.getElementById('projFirebaseId').value = p.firebaseProjectId || '';
+        document.getElementById('projRegion').value = p.region || 'asia-south1';
+        document.getElementById('projVersion').value = p.version || '';
+        document.getElementById('projStatus').value = p.status || 'Active';
+        document.getElementById('projRenewalDate').value = p.renewalDate || '';
+        document.getElementById('projFee').value = p.planFee ?? '';
+        document.getElementById('projCycle').value = p.billingCycle || 'Monthly';
+        document.getElementById('projLiveUrl').value = p.liveUrl || '';
+        document.getElementById('projWorkerUrl').value = p.workerUrl || '';
+        document.getElementById('projGithubUrl').value = p.githubUrl || '';
+        document.getElementById('projDriveUrl').value = p.driveUrl || '';
+        document.getElementById('projLatestZipUrl').value = p.latestZipUrl || '';
+        document.getElementById('projTechStack').value = p.techStack || '';
+        document.getElementById('projLicenseKey').value = p.licenseKey || '';
+        document.getElementById('projAdminHint').value = p.adminHint || '';
+        document.getElementById('projConfig').value = p.configJson || '';
+        document.getElementById('projNotes').value = p.notes || '';
+      } else {
+        document.getElementById('projModalTitle').textContent = 'Add Project';
+        document.getElementById('projRegion').value = 'asia-south1';
+        document.getElementById('projStatus').value = 'Active';
+        document.getElementById('projCycle').value = 'Monthly';
+        if (defaultCatId) document.getElementById('projCategory').value = defaultCatId;
+      }
+      document.getElementById('projectModal').classList.remove('hidden');
+    }
+
+    function closeProjectModal() {
+      document.getElementById('projectModal').classList.add('hidden');
+    }
+
+    function validateProjectConfig() {
+      const raw = document.getElementById('projConfig').value;
+      const res = parseConfigJson(raw);
+      if (res.empty) return showToast('Paste firebaseConfig JSON first');
+      if (res.error) return showToast(res.error, 4000);
+      if (res.data.projectId && !document.getElementById('projFirebaseId').value.trim()) {
+        document.getElementById('projFirebaseId').value = res.data.projectId;
+      }
+      document.getElementById('projConfig').value = JSON.stringify(res.data, null, 2);
+      showToast('Valid JSON! Project ID: ' + (res.data.projectId || 'ok'));
+    }
+
+    document.getElementById('projectForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cfgRaw = document.getElementById('projConfig').value.trim();
+      let cleanConfig = '';
+      if (cfgRaw) {
+        const res = parseConfigJson(cfgRaw);
+        if (res.error) return showToast('Config JSON error: ' + res.error, 4500);
+        cleanConfig = JSON.stringify(res.data, null, 2);
+      }
+
+      const id = document.getElementById('projId').value;
+      const payload = {
+        categoryId: document.getElementById('projCategory').value,
+        name: document.getElementById('projName').value.trim(),
+        clientName: document.getElementById('projClientName').value.trim(),
+        clientPhone: document.getElementById('projPhone').value.trim(),
+        clientEmail: document.getElementById('projEmail').value.trim(),
+        firebaseProjectId: document.getElementById('projFirebaseId').value.trim(),
+        region: document.getElementById('projRegion').value.trim() || 'asia-south1',
+        version: document.getElementById('projVersion').value.trim(),
+        status: document.getElementById('projStatus').value,
+        renewalDate: document.getElementById('projRenewalDate').value,
+        planFee: Number(document.getElementById('projFee').value) || 0,
+        billingCycle: document.getElementById('projCycle').value,
+        liveUrl: document.getElementById('projLiveUrl').value.trim(),
+        workerUrl: document.getElementById('projWorkerUrl').value.trim(),
+        githubUrl: document.getElementById('projGithubUrl').value.trim(),
+        driveUrl: document.getElementById('projDriveUrl').value.trim(),
+        latestZipUrl: document.getElementById('projLatestZipUrl').value.trim(),
+        techStack: document.getElementById('projTechStack').value.trim(),
+        licenseKey: document.getElementById('projLicenseKey').value.trim(),
+        adminHint: document.getElementById('projAdminHint').value.trim(),
+        configJson: cleanConfig,
+        notes: document.getElementById('projNotes').value.trim(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (!payload.categoryId) return showToast('Please select a category');
+      if (!payload.name) return showToast('Enter project name');
+
+      const btn = document.getElementById('saveProjBtn');
+      btn.disabled = true;
+      try {
+        const isOn = payload.status === 'Active' || payload.status === 'Trial';
+        payload.remoteEnabled = isOn;
+        if (id) {
+          await db.collection('projects').doc(id).update(payload);
+          showToast('Project updated!');
+        } else {
+          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection('projects').add(payload);
+          showToast('Project added!');
+        }
+        if (payload.licenseKey) {
+          await db.collection('publicStatus').doc(payload.licenseKey).set({
+            enabled: isOn,
+            status: payload.status,
+            message: isOn ? 'Active' : 'Service Paused. Contact Yosi_Next (91596 91028).',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+        closeProjectModal();
+      } catch (err) {
+        showToast('Save failed: ' + err.message, 4000);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function deleteProject(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      if (!confirm(`Delete project "${p.name}"?`)) return;
+      try {
+        await db.collection('projects').doc(id).delete();
+        showToast('Project deleted');
+      } catch (err) {
+        showToast('Delete failed: ' + err.message);
+      }
+    }
+
+    function copyProjectConfig(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p || !p.configJson) return showToast('No config stored');
+      copyText(p.configJson, 'firebaseConfig copied!');
+    }
+
+    function sendWhatsApp(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p || !p.clientPhone) return showToast('Add client WhatsApp number first');
+      let digits = p.clientPhone.replace(/\D/g, '');
+      if (digits.length === 10) digits = '91' + digits;
+      const msg = `வணக்கம் ${p.clientName || p.name}, இது *Yosi_Next* (${p.name} - ${p.version || 'App'}). ` +
+        (p.renewalDate ? `உங்கள் Renewal தேதி: *${p.renewalDate}* (தொகை: ${formatINR(p.planFee)}). ` : '') +
+        `எந்த உதவியும் இருந்தால் உடனே தொடர்பு கொள்ளுங்கள்!`;
+      window.open(`https://wa.me/${digits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    // Remote Kill-Switch Toggle (updates private project + publicStatus/{licenseKey})
+    async function toggleRemoteStatus(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p || !p.licenseKey) return showToast('Add a License Key first');
+      const currentlyOn = p.remoteEnabled !== false && p.status !== 'Paused' && p.status !== 'Expired';
+      const nextOn = !currentlyOn;
+      const nextStatus = nextOn ? 'Active' : 'Paused';
+      if (!confirm(nextOn
+        ? `Enable "${p.name}" for customer?`
+        : `PAUSE / DISABLE "${p.name}" for customer? (Works once snippet is added in client app)`)) return;
+      try {
+        await db.collection('projects').doc(id).update({
+          status: nextStatus,
+          remoteEnabled: nextOn,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await db.collection('publicStatus').doc(p.licenseKey).set({
+          enabled: nextOn,
+          status: nextStatus,
+          message: nextOn ? 'Active' : 'Service Paused. Contact Yosi_Next (91596 91028).',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast(nextOn ? `${p.name} Enabled ✅` : `${p.name} Paused ⛔`);
+      } catch (err) {
+        showToast('Toggle failed: ' + err.message, 4500);
+      }
+    }
+
+    // 1-Click Pre-fill All 3 Core Apps (V98 / V12 / V27)
+    async function ensureCategory(name, icon, color, description, sortOrder) {
+      const existing = state.categories.find(c => (c.name || '').toLowerCase() === name.toLowerCase());
+      if (existing) return existing.id;
+      const ref = await db.collection('categories').add({
+        name, icon, color, description, sortOrder,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      return ref.id;
+    }
+
+    async function prefillAllApps() {
+      try {
+        const erpCatId = await ensureCategory('School ERP', '🎓', '#06B6D4', 'School Attendance, Marksheet & Admin Web Apps', 1);
+        const feeCatId = await ensureCategory('Desktop / SQL Apps', '💾', '#F59E0B', 'Local Windows Python Flask + SQLite Software', 2);
+        const attCatId = await ensureCategory('Attendance & Payroll', '🕒', '#4F46E5', 'Face-AI Attendance, Kiosk & Staff Salary Ledger PWAs', 3);
+
+        const appsToSeed = [
+          {
+            match: p => (p.firebaseProjectId || '').toLowerCase() === 'bku-school-app',
+            data: {
+              categoryId: erpCatId,
+              name: 'BKU School App ERP',
+              clientName: "Brindavan's Kids University",
+              clientPhone: '',
+              clientEmail: '',
+              firebaseProjectId: 'bku-school-app',
+              region: 'asia-south1',
+              version: 'V98',
+              status: 'Active',
+              remoteEnabled: true,
+              renewalDate: '',
+              planFee: 0,
+              billingCycle: 'Yearly',
+              liveUrl: 'https://brindavans-kids.github.io/bku-school-app/',
+              workerUrl: '',
+              githubUrl: 'https://github.com/brindavans-kids/bku-school-app',
+              driveUrl: 'https://drive.google.com/drive/folders/1kLC-I0uvcyXqO1taF20nG0U2bpnwESTI',
+              latestZipUrl: '',
+              techStack: 'Firebase Spark + GitHub Pages PWA',
+              licenseKey: 'bku-school-erp',
+              adminHint: 'Personal Gmail / Password Manager',
+              configJson: JSON.stringify({
+                apiKey: "AIzaSyBONBuY99dLhUmtzpgV66BmP2twCs1XH_k",
+                authDomain: "bku-school-app.firebaseapp.com",
+                projectId: "bku-school-app",
+                storageBucket: "bku-school-app.firebasestorage.app",
+                messagingSenderId: "676724756314",
+                appId: "1:676724756314:web:9286186e5450df28976d63",
+                measurementId: "G-2FSW5F4317"
+              }, null, 2),
+              notes: 'Dual-Portal School Student Attendance & Marksheet ERP PWA. Add Gmail & Super Admin hint only (no raw passwords).'
+            }
+          },
+          {
+            match: p => (p.name || '').toLowerCase().includes('school fee') || (p.licenseKey || '') === 'bkus-fee-sql',
+            data: {
+              categoryId: feeCatId,
+              name: 'BKUS School Fee App (SQL)',
+              clientName: "Brindavan's Kids University School",
+              clientPhone: '',
+              clientEmail: '',
+              firebaseProjectId: 'Local SQLite (No Firebase)',
+              region: 'Local Windows PC',
+              version: 'V12',
+              status: 'Active',
+              remoteEnabled: true,
+              renewalDate: '',
+              planFee: 0,
+              billingCycle: 'One-time',
+              liveUrl: 'http://127.0.0.1:5000',
+              workerUrl: '',
+              githubUrl: '',
+              driveUrl: 'https://drive.google.com/drive/folders/1i-uh7uJjf4Kz7xBKEm_Zr5Vh1WHF6XNa',
+              latestZipUrl: '',
+              techStack: 'Python Flask + SQLite (fee_management.db)',
+              licenseKey: 'bkus-fee-sql',
+              adminHint: 'Local PC run_windows.bat',
+              configJson: '',
+              notes: 'Local Windows 10 desktop server via run_windows.bat. Academic year isolation, bulk Excel upload, concessions & receipts.'
+            }
+          },
+          {
+            match: p => (p.firebaseProjectId || '').toLowerCase() === 'attendance-app-7b582',
+            data: {
+              categoryId: attCatId,
+              name: 'Theiva Textiles Face Attendance',
+              clientName: 'Theiva Textiles',
+              clientPhone: '',
+              clientEmail: 'attendance.info.service@gmail.com',
+              firebaseProjectId: 'attendance-app-7b582',
+              region: 'asia-south1',
+              version: 'V27',
+              status: 'Active',
+              remoteEnabled: true,
+              renewalDate: '',
+              planFee: 0,
+              billingCycle: 'Monthly',
+              liveUrl: 'https://attendanceinfoservice-cpu.github.io/-theiva-shop/',
+              workerUrl: 'https://attendanceinfoservice-cpu.github.io/-theiva-shop/worker.html',
+              githubUrl: 'https://github.com/attendanceinfoservice-cpu/-theiva-shop.git',
+              driveUrl: 'https://drive.google.com/drive/folders/1WOlBdG2XDzigG5BwatGKaoILJPcZ54xB',
+              latestZipUrl: 'https://drive.google.com/file/d/1Ioi9CIVBq9TOzAUEdW7aLrspq-EgziVD/view?usp=drivesdk',
+              techStack: 'Firebase Spark + GitHub Pages + Face AI',
+              licenseKey: 'theiva-textiles-att',
+              adminHint: 'Credentials Doc in Drive folder',
+              configJson: '',
+              notes: 'Dual-role Owner/Kiosk PWA (?mode=kiosk) + Worker Staff Ledger PWA (Fast Face AI 280ms). Do not store raw passwords here.'
+            }
+          }
+        ];
+
+        let added = 0, skipped = 0;
+        for (const item of appsToSeed) {
+          if (state.projects.some(item.match)) {
+            skipped++;
+            continue;
+          }
+          await db.collection('projects').add({
+            ...item.data,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          if (item.data.licenseKey) {
+            await db.collection('publicStatus').doc(item.data.licenseKey).set({
+              enabled: true,
+              status: item.data.status,
+              message: 'Active',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+          }
+          added++;
+        }
+        showToast(added > 0 ? `Loaded ${added} app(s)! (${skipped} already existed)` : 'All 3 apps already loaded!');
+        switchTab('projects');
+      } catch (err) {
+        showToast('Pre-fill failed: ' + err.message, 4500);
+      }
+    }
+
+    // Export / Import Backup
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJsonBackup() {
+      const stripTs = (obj) => {
+        const copy = { ...obj };
+        delete copy.createdAt;
+        delete copy.updatedAt;
+        return copy;
+      };
+      const payload = {
+        app: 'Yosi_Next Master Panel',
+        version: 'v2',
+        exportedAt: new Date().toISOString(),
+        categories: state.categories.map(stripTs),
+        projects: state.projects.map(stripTs)
+      };
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadBlob(JSON.stringify(payload, null, 2), `yosinext_master_backup_${stamp}.json`, 'application/json');
+      showToast('JSON backup downloaded!');
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function exportCsv() {
+      const headers = ['Category', 'Project Name', 'Client Name', 'Phone', 'Email', 'Firebase Project ID', 'Tech Stack', 'License Key', 'Version', 'Status', 'Plan Fee (INR)', 'Cycle', 'Renewal Date', 'Live URL', 'Worker URL', 'GitHub URL', 'Drive URL', 'Latest ZIP URL', 'Admin Hint', 'Notes'];
+      const rows = state.projects.map(p => {
+        const cat = getCategoryById(p.categoryId);
+        return [
+          cat ? cat.name : '',
+          p.name, p.clientName, p.clientPhone, p.clientEmail, p.firebaseProjectId, p.techStack, p.licenseKey,
+          p.version, p.status, p.planFee, p.billingCycle, p.renewalDate,
+          p.liveUrl, p.workerUrl, p.githubUrl, p.driveUrl, p.latestZipUrl, p.adminHint, p.notes
+        ].map(csvCell).join(',');
+      });
+      const csv = [headers.map(csvCell).join(','), ...rows].join('\n');
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadBlob(csv, `yosinext_projects_${stamp}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV exported!');
+    }
+
+    async function importJsonBackup(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.categories) || !Array.isArray(data.projects)) {
+          return showToast('Invalid backup file format', 4000);
+        }
+        if (!confirm(`Import ${data.categories.length} categories and ${data.projects.length} projects? Existing records with matching IDs will be updated.`)) return;
+        const batch = db.batch();
+        data.categories.forEach(c => {
+          const id = c.id || db.collection('categories').doc().id;
+          const clean = { ...c };
+          delete clean.id;
+          clean.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+          batch.set(db.collection('categories').doc(id), clean, { merge: true });
+        });
+        data.projects.forEach(p => {
+          const id = p.id || db.collection('projects').doc().id;
+          const clean = { ...p };
+          delete clean.id;
+          clean.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+          batch.set(db.collection('projects').doc(id), clean, { merge: true });
+        });
+        await batch.commit();
+        showToast('Backup imported successfully!');
+      } catch (err) {
+        showToast('Import failed: ' + err.message, 4500);
+      }
+    }
+
+    function runStandaloneValidator() {
+      const raw = document.getElementById('validatorInput').value;
+      const out = document.getElementById('validatorResult');
+      const res = parseConfigJson(raw);
+      if (res.empty) {
+        out.style.color = '#64748B';
+        out.textContent = 'Paste a JSON config above.';
+      } else if (res.error) {
+        out.style.color = '#B91C1C';
+        out.textContent = '✗ ' + res.error;
+      } else {
+        out.style.color = '#065F46';
+        out.textContent = `✓ Valid JSON! projectId: ${res.data.projectId || '(missing)'}`;
+        document.getElementById('validatorInput').value = JSON.stringify(res.data, null, 2);
+      }
+    }
+  </script>
+</body>
+</html>
