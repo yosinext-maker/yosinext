@@ -599,6 +599,9 @@
         <button id="loginBtn" type="submit" class="btn btn-primary btn-block">🔐 Login to Master Panel</button>
       </form>
 
+      <div style="margin-top:14px;">
+        <button id="installBtnAuth" type="button" class="btn btn-cyan btn-block hidden" onclick="triggerInstallPwa()">📲 Install Yosi_Next App</button>
+      </div>
       <div class="auth-foot">
         Protected by Firebase Auth &amp; Firestore Rules<br />
         Project: <strong>yosinext-master</strong>
@@ -614,7 +617,7 @@
         <img src="icon-192.png" alt="Yosi_Next" />
         <div>
           <div class="name">Yosi_<span>Next</span></div>
-          <div class="sub">MASTER PANEL v2</div>
+          <div class="sub">MASTER PANEL v4</div>
         </div>
       </div>
 
@@ -640,6 +643,7 @@
           <h1 id="pageTitle" class="page-title">Dashboard</h1>
         </div>
         <div class="topbar-actions">
+          <button id="installBtnTop" class="btn btn-cyan btn-sm hidden" onclick="triggerInstallPwa()">📲 Install</button>
           <span class="sync-pill"><span class="sync-dot"></span><span class="sync-text">Live Sync</span></span>
           <button id="topAddProjectBtn" class="btn btn-primary btn-sm">+ Project</button>
         </div>
@@ -683,7 +687,7 @@
             <div class="quick-bar">
               <button class="btn btn-primary" onclick="openCategoryModal()">🗂️ + Add Category</button>
               <button class="btn btn-cyan" onclick="openProjectModal()">🚀 + Add Project</button>
-              <button id="dashPrefillBtn" class="btn btn-amber" onclick="prefillAllApps()">⚡ Load My 3 Apps (V98 / V12 / V27)</button>
+              <button id="dashPrefillBtn" class="btn btn-amber" onclick="prefillAllApps()">⚡ Load My 4 Apps (V98 / V12 / V27 / V37)</button>
               <button class="btn btn-ghost" onclick="exportJsonBackup()">⬇️ Backup JSON</button>
             </div>
           </div>
@@ -749,7 +753,7 @@
             <div class="proj-meta" style="margin-bottom:12px;">
               <div class="meta-row"><span class="meta-key">Authorized Boss Email</span><span id="settingsEmail" class="meta-val">yosinext2.0@gmail.com</span></div>
               <div class="meta-row"><span class="meta-key">Master Firebase Project</span><span class="meta-val">yosinext-master</span></div>
-              <div class="meta-row"><span class="meta-key">Panel Version</span><span class="meta-val">v2.0 (GitHub Pages PWA + Remote Kill-Switch)</span></div>
+              <div class="meta-row"><span class="meta-key">Panel Version</span><span class="meta-val">v4.0 (Auto-Update PWA + Remote Kill-Switch)</span></div>
             </div>
             <div class="warn-box">
               <strong>Security Rule:</strong> Do <strong>NOT</strong> store raw customer Gmail passwords inside Firestore or Notes. Keep passwords strictly in your password manager and use this panel only for Project IDs, configs, URLs, status, and renewals.
@@ -761,7 +765,9 @@
               <div class="panel-title">Quick Setup &amp; Backup Tools</div>
             </div>
             <div class="quick-bar" style="margin-bottom:12px;">
-              <button class="btn btn-amber" onclick="prefillAllApps()">⚡ 1-Click Load All 3 Apps (V98 / V12 / V27)</button>
+              <button id="installBtnSettings" class="btn btn-cyan" onclick="triggerInstallPwa()">📲 Install App (Home Screen)</button>
+              <button class="btn btn-ghost" onclick="checkForUpdates(true)">🔄 Check for Updates</button>
+              <button class="btn btn-amber" onclick="prefillAllApps()">⚡ 1-Click Load All 4 Apps (V98 / V12 / V27 / V37)</button>
               <button class="btn btn-primary" onclick="exportJsonBackup()">⬇️ Export JSON Backup</button>
               <button class="btn btn-emerald" onclick="exportCsv()">📊 Export CSV</button>
               <label class="btn btn-ghost" style="cursor:pointer;">
@@ -1027,6 +1033,39 @@
     </div>
   </div>
 
+  <!-- PWA INSTALL HELP MODAL -->
+  <div id="installHelpModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3>📲 Install Yosi_Next App</h3>
+        <button class="modal-close" onclick="closeInstallHelp()">×</button>
+      </div>
+      <div class="modal-body" style="font-size:13.5px;line-height:1.55;color:#334155;">
+        <p id="installHelpStatus" style="font-weight:700;color:var(--navy);">உங்கள் மொபைல் / கணினி Home Screen-ல் நேரடியாக ஆப் போல இன்ஸ்டால் செய்யலாம்:</p>
+        <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+          <strong>Android (Chrome):</strong><br />
+          மேலே வலது பக்கம் உள்ள <strong>⋮</strong> (3 dots) மெனுவைத் தட்டி → <strong>Install app</strong> அல்லது <strong>Add to Home screen</strong> தேர்ந்தெடுக்கவும்.
+        </div>
+        <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+          <strong>iPhone / iPad (Safari):</strong><br />
+          கீழே உள்ள <strong>Share</strong> (↑) பட்டனைத் தட்டி → <strong>Add to Home Screen</strong> தேர்ந்தெடுக்கவும்.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" onclick="closeInstallHelp()">சரி (OK)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO-UPDATE OVERLAY -->
+  <div id="updateOverlay" class="modal-backdrop hidden" style="z-index:200;background:rgba(15,23,42,0.92);">
+    <div style="text-align:center;color:#FFFFFF;max-width:340px;padding:24px;">
+      <div style="font-size:42px;margin-bottom:12px;">🔄</div>
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">Updating Yosi_Next...</h3>
+      <p id="updateOverlayText" style="font-size:13.5px;color:#CBD5E1;">Installing latest version automatically. Please wait a second.</p>
+    </div>
+  </div>
+
   <div id="toast" class="hidden"></div>
 
   <!-- Firebase Compat SDKs -->
@@ -1038,6 +1077,59 @@
     'use strict';
 
     const BOSS_EMAIL = 'yosinext2.0@gmail.com';
+    const APP_VERSION = 'v4';
+    const UPDATE_GUARD_KEY = 'yosinext_updating_to';
+
+    async function checkForUpdates(manual = false) {
+      try {
+        const res = await fetch('./version.json?ts=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) {
+          if (manual) showToast('Could not check version.json');
+          return;
+        }
+        const info = await res.json();
+        const remoteVer = String((info && info.version) || '').trim();
+        if (!remoteVer) return;
+        if (remoteVer === APP_VERSION) {
+          sessionStorage.removeItem(UPDATE_GUARD_KEY);
+          if (manual) showToast(`You are on the latest version (${APP_VERSION}) ✅`);
+          return;
+        }
+        // Loop guard: prevent infinite reload if host CDN lags
+        if (sessionStorage.getItem(UPDATE_GUARD_KEY) === remoteVer && !manual) {
+          return;
+        }
+        sessionStorage.setItem(UPDATE_GUARD_KEY, remoteVer);
+
+        const overlay = document.getElementById('updateOverlay');
+        const text = document.getElementById('updateOverlayText');
+        text.textContent = `Updating to new version (${remoteVer})...`;
+        overlay.classList.remove('hidden');
+
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+        setTimeout(() => {
+          const nextUrl = window.location.pathname + '?v=' + encodeURIComponent(remoteVer) + '&t=' + Date.now();
+          window.location.replace(nextUrl);
+        }, 700);
+      } catch (e) {
+        if (manual) showToast('Update check failed (offline?)');
+      }
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(() => checkForUpdates(false), 1200);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForUpdates(false);
+    });
+    setInterval(() => checkForUpdates(false), 5 * 60 * 1000);
     const firebaseConfig = {
       apiKey: "AIzaSyBCp8bNuG3i-Hzzk7chz1Azv19Dgyuy4_E",
       authDomain: "yosinext-master.firebaseapp.com",
@@ -1126,6 +1218,66 @@ async function checkYosiNextLicense(licenseKey) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
+    // PWA Install Prompt Handling
+    let deferredInstallPrompt = null;
+    function isRunningStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function updateInstallButtons() {
+      const installed = isRunningStandalone();
+      const authBtn = document.getElementById('installBtnAuth');
+      const topBtn = document.getElementById('installBtnTop');
+      const setBtn = document.getElementById('installBtnSettings');
+      if (installed) {
+        authBtn.classList.add('hidden');
+        topBtn.classList.add('hidden');
+        setBtn.textContent = '✅ App Installed';
+        setBtn.disabled = true;
+      } else {
+        authBtn.classList.remove('hidden');
+        topBtn.classList.remove('hidden');
+        setBtn.textContent = deferredInstallPrompt ? '📲 Install App Now' : '📲 Install App (Guide)';
+        setBtn.disabled = false;
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtons();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showToast('Yosi_Next Master Panel installed! 🎉');
+      updateInstallButtons();
+    });
+
+    async function triggerInstallPwa() {
+      if (isRunningStandalone()) {
+        showToast('App is already installed!');
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Installing Yosi_Next App...');
+        }
+        deferredInstallPrompt = null;
+        updateInstallButtons();
+      } else {
+        document.getElementById('installHelpModal').classList.remove('hidden');
+      }
+    }
+
+    function closeInstallHelp() {
+      document.getElementById('installHelpModal').classList.add('hidden');
+    }
+
+    updateInstallButtons();
 
     // Helpers
     function escapeHtml(str) {
@@ -1385,11 +1537,12 @@ async function checkYosiNextLicense(licenseKey) {
       document.getElementById('kpiRevenue').textContent = formatINR(monthlyRev);
       document.getElementById('kpiRenewals').textContent = renewals.length;
 
-      // Hide prefill button once all 3 core apps exist
+      // Hide prefill button once all 4 core apps exist
       const hasSchool = state.projects.some(p => (p.firebaseProjectId || '').toLowerCase() === 'bku-school-app');
       const hasFee = state.projects.some(p => (p.name || '').toLowerCase().includes('fee'));
       const hasTheiva = state.projects.some(p => (p.firebaseProjectId || '').toLowerCase() === 'attendance-app-7b582');
-      document.getElementById('dashPrefillBtn').classList.toggle('hidden', hasSchool && hasFee && hasTheiva);
+      const hasJarvis = state.projects.some(p => (p.firebaseProjectId || '').toLowerCase() === 'my-ai-robo');
+      document.getElementById('dashPrefillBtn').classList.toggle('hidden', hasSchool && hasFee && hasTheiva && hasJarvis);
 
       // Renewals list
       const rEl = document.getElementById('renewalList');
@@ -1861,6 +2014,7 @@ async function checkYosiNextLicense(licenseKey) {
         const erpCatId = await ensureCategory('School ERP', '🎓', '#06B6D4', 'School Attendance, Marksheet & Admin Web Apps', 1);
         const feeCatId = await ensureCategory('Desktop / SQL Apps', '💾', '#F59E0B', 'Local Windows Python Flask + SQLite Software', 2);
         const attCatId = await ensureCategory('Attendance & Payroll', '🕒', '#4F46E5', 'Face-AI Attendance, Kiosk & Staff Salary Ledger PWAs', 3);
+        const aiCatId = await ensureCategory('AI / Tools', '🤖', '#8B5CF6', 'Personal AI Assistants, Voice Tools & Automation Apps', 4);
 
         const appsToSeed = [
           {
@@ -1954,6 +2108,34 @@ async function checkYosiNextLicense(licenseKey) {
               configJson: '',
               notes: 'Dual-role Owner/Kiosk PWA (?mode=kiosk) + Worker Staff Ledger PWA (Fast Face AI 280ms). Do not store raw passwords here.'
             }
+          },
+          {
+            match: p => (p.firebaseProjectId || '').toLowerCase() === 'my-ai-robo' || (p.name || '').toLowerCase().includes('jarvis'),
+            data: {
+              categoryId: aiCatId,
+              name: 'Jarvis App (My AI Robo)',
+              clientName: 'Personal / Family (3-Phone Hub)',
+              clientPhone: '',
+              clientEmail: '',
+              firebaseProjectId: 'my-ai-robo',
+              region: 'asia-south1',
+              version: 'V37',
+              status: 'Active',
+              remoteEnabled: true,
+              renewalDate: '',
+              planFee: 0,
+              billingCycle: 'One-time',
+              liveUrl: 'https://kali-rajan-06.github.io/my-ai-robo/',
+              workerUrl: '',
+              githubUrl: 'https://github.com/kali-rajan-06/my-ai-robo',
+              driveUrl: 'https://drive.google.com/drive/folders/1AnLUg1jylpOI5g3nuiRRoa9cP4FB_A2M',
+              latestZipUrl: '',
+              techStack: 'Firebase Spark + Gemini API + GitHub Pages + APK',
+              licenseKey: 'my-ai-robo-jarvis',
+              adminHint: 'Personal Project / Family PIN',
+              configJson: '',
+              notes: 'Personal AI Assistant PWA + Native Android APK (v37.0 Cute Mouse Face Edition, 4-in-1 Face Cycle, 3-Way Family Intercom Hub). Do not store API keys or PINs here.'
+            }
           }
         ];
 
@@ -1978,7 +2160,7 @@ async function checkYosiNextLicense(licenseKey) {
           }
           added++;
         }
-        showToast(added > 0 ? `Loaded ${added} app(s)! (${skipped} already existed)` : 'All 3 apps already loaded!');
+        showToast(added > 0 ? `Loaded ${added} app(s)! (${skipped} already existed)` : 'All 4 apps already loaded!');
         switchTab('projects');
       } catch (err) {
         showToast('Pre-fill failed: ' + err.message, 4500);
@@ -2007,7 +2189,7 @@ async function checkYosiNextLicense(licenseKey) {
       };
       const payload = {
         app: 'Yosi_Next Master Panel',
-        version: 'v2',
+        version: 'v4',
         exportedAt: new Date().toISOString(),
         categories: state.categories.map(stripTs),
         projects: state.projects.map(stripTs)

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yosinext-master-v2';
+const CACHE_NAME = 'yosinext-master-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,8 @@ self.addEventListener('fetch', (event) => {
     url.includes('securetoken.googleapis.com') ||
     url.includes('firebaseio.com') ||
     url.includes('googleapis.com') ||
-    url.includes('gstatic.com')
+    url.includes('gstatic.com') ||
+    url.includes('version.json')
   ) {
     return;
   }
